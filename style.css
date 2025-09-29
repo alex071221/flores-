@@ -1,0 +1,186 @@
+/* --- Variables y Configuración General --- */
+:root {
+    --neon-color: #ff00ff; /* Magenta puro */
+    --tulip-color-primary: #ff4500; /* Naranja rojizo vibrante */
+    --tulip-color-secondary: #cc3300; 
+    --stem-color: #3cb371; 
+    --leaf-color: #2e8b57; 
+    --ground-color-dark: #2c1a0c;
+    --ground-color-light: #4d3319;
+
+    /* Tiempos de animación lentos para el efecto dramático */
+    --animation-duration-stem: 4.5s;
+    --animation-duration-leaves: 2.0s;
+    --animation-duration-bud: 3.0s;
+    --animation-duration-petals: 3.5s;
+    --animation-delay-bud: 5.0s;
+    --animation-delay-petals: 8.0s; /* Retraso para la apertura */
+}
+
+body {
+    margin: 0; padding: 0;
+    font-family: 'Arial', sans-serif;
+    color: white;
+    background-color: #00001a; 
+    /* Esta línea es clave para la visualización en móvil, junto con el meta tag */
+    min-height: 100vh;
+    height: 100vh;
+    width: 100vw;
+    display: flex; justify-content: center; align-items: center;
+    overflow: hidden;
+    background-image: 
+        radial-gradient(1px 1px at 20% 80%, white, transparent),
+        radial-gradient(1.5px 1.5px at 70% 30%, white, transparent),
+        radial-gradient(1.2px 1.2px at 40% 60%, white, transparent);
+    background-size: 200px 200px;
+}
+
+/* --- Animación de Estrellas Fugaces --- */
+@keyframes shoot {
+    0% { transform: translate(100vw, -100vh) rotate(-45deg); opacity: 0; }
+    5% { opacity: 1; }
+    50% { opacity: 1; }
+    100% { transform: translate(-100vw, 100vh) rotate(-45deg); opacity: 0; }
+}
+#shooting-stars-container {
+    position: absolute; width: 100%; height: 100%; pointer-events: none;
+}
+.star {
+    position: absolute; width: 300px; height: 2px;
+    background: linear-gradient(-45deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 70%);
+    opacity: 0; animation-timing-function: linear; animation-iteration-count: infinite; z-index: 5;
+}
+
+/* --- Estilos de Pantallas y Botón Neón --- */
+.screen {
+    position: absolute; width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; opacity: 0; pointer-events: none;
+    transition: opacity 3s ease-in-out; 
+    z-index: 20;
+}
+.screen.active { opacity: 1; pointer-events: auto; }
+
+.neon-button {
+    background: none; border: 3px solid var(--neon-color); color: white;
+    padding: 20px 50px; font-size: 1.8em; cursor: pointer;
+    text-transform: uppercase; font-weight: bold; letter-spacing: 6px;
+    border-radius: 15px;
+    box-shadow: 0 0 15px var(--neon-color), 0 0 70px var(--neon-color);
+    transition: all 0.5s ease-in-out;
+}
+.neon-button:hover {
+    color: #00001a; background: var(--neon-color);
+    box-shadow: 0 0 30px var(--neon-color), 0 0 100px var(--neon-color), 0 0 150px var(--neon-color);
+}
+
+/* --- Mensaje Especial Neón (Corregido para mostrar inmediatamente) --- */
+#special-message {
+    font-size: 2.5em; 
+    font-weight: bold;
+    color: var(--neon-color);
+    text-shadow: 0 0 15px var(--neon-color), 0 0 40px var(--neon-color);
+    margin-bottom: 50px; 
+    position: absolute; 
+    top: 10vh; 
+    width: 80%; 
+    max-width: 800px;
+    opacity: 0; 
+    /* ¡IMPORTANTE! Eliminamos el retraso y la transición específica del CSS */
+    transition: opacity 1.5s ease-in-out; 
+    z-index: 25;
+}
+
+.screen.active #special-message {
+    opacity: 1;
+}
+
+/* --- Contenedor de la Flor y la Tierra --- */
+#flower-wrapper {
+    position: relative; 
+    width: 100%; 
+    height: 600px; 
+    display: flex; justify-content: center; align-items: flex-end;
+}
+.ground {
+    position: absolute; bottom: 0; width: 80%; max-width: 600px; height: 50px;
+    background: radial-gradient(ellipse at top, var(--ground-color-light) 0%, var(--ground-color-dark) 100%);
+    border-radius: 50% / 0 0 100% 100%; z-index: 10;
+}
+
+.main-flower {
+    position: absolute; bottom: 50px; opacity: 0;
+    transition: opacity 1.5s; 
+    z-index: 9;
+    transform: translateX(-50%) scale(0.7); 
+    transform-origin: bottom center; 
+    left: 50%;
+}
+
+/* Resto de Estilos del Tulipán (sin cambios) */
+.stem-base { width: 12px; height: 15px; background-color: var(--ground-color-dark); position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); border-radius: 50%; z-index: 10; }
+.stem { width: 8px; height: 500px; background: linear-gradient(to right, #246a3a, var(--stem-color), #246a3a); position: absolute; bottom: 0; left: 50%; transform: translateX(-50%) scaleY(0); transform-origin: bottom; border-radius: 4px; box-shadow: inset 1px 0 5px rgba(0, 0, 0, 0.5); }
+.grow-animation .stem { animation: grow-stem var(--animation-duration-stem) ease-in-out forwards; }
+@keyframes grow-stem { 0% { transform: translateX(-50%) scaleY(0); } 100% { transform: translateX(-50%) scaleY(1); } }
+.leaf { width: 60px; height: 150px; background: linear-gradient(to right, var(--leaf-color), #40bf79); position: absolute; border-radius: 0 50% 0 50%; transform-origin: bottom center; opacity: 0; transform: scale(0) rotate(0deg); box-shadow: inset 0 0 5px rgba(0,0,0,0.3); }
+.leaf-1 { bottom: 150px; left: -25px; } 
+.leaf-2 { bottom: 250px; right: -25px; transform: scale(0) rotateY(180deg); } 
+.grow-animation .leaf-1 { animation: grow-leaf var(--animation-duration-leaves) ease-out calc(var(--animation-duration-stem) - 1s) forwards; }
+.grow-animation .leaf-2 { animation: grow-leaf var(--animation-duration-leaves) ease-out calc(var(--animation-duration-stem) + 0.5s) forwards; }
+@keyframes grow-leaf { 0% { transform: scale(0) rotate(0deg); opacity: 0; } 50% { transform: scale(1.1) rotate(0deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+.tulip-bud-container { position: absolute; bottom: 500px; left: 50%; transform: translateX(-50%) scale(0); opacity: 0; }
+.grow-animation .tulip-bud-container { animation: grow-bud var(--animation-duration-bud) ease-out var(--animation-delay-bud) forwards; }
+@keyframes grow-bud { 0% { transform: translateX(-50%) scale(0); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+.tulip-bud { width: 80px; height: 100px; position: relative; overflow: hidden; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.tulip-bud .petal { position: absolute; width: 50px; height: 120px; background: radial-gradient(circle at top, var(--tulip-color-primary) 20%, var(--tulip-color-secondary) 80%); border-radius: 50% 50% 0 0; transform-origin: 50% 100%; box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 0 5px rgba(255,255,255,0.2); opacity: 0; }
+.grow-animation .tulip-bud .petal { animation: open-tulip-petal var(--animation-duration-petals) ease-out forwards; opacity: 1; }
+@keyframes open-tulip-petal { 0% { transform: translate(var(--initial-translate-x, 0), var(--initial-translate-y, 0)) rotate(var(--initial-rotate, 0deg)) scale(0.8); opacity: 0; } 50% { transform: translate(var(--middle-translate-x, 0), var(--middle-translate-y, 0)) rotate(var(--middle-rotate, 0deg)) scale(1.05); opacity: 1; } 100% { transform: translate(var(--final-translate-x, 0), var(--final-translate-y, 0)) rotate(var(--final-rotate, 0deg)) scale(1); opacity: 1; } }
+
+
+/* Mensaje Final */
+#final-message {
+    font-size: 2.2em; font-weight: 300;
+    color: #ffd700; text-shadow: 0 0 15px #ffd700;
+    margin-top: 80px;
+    transition: opacity 3s; 
+    z-index: 20;
+}
+
+.hidden {
+    opacity: 0 !important;
+}
+
+/* === AJUSTES DE RESPONSIVE (MÓVIL) === */
+@media (max-width: 600px) {
+    
+    .neon-button {
+        padding: 15px 30px;
+        font-size: 1.2em;
+        letter-spacing: 3px;
+    }
+
+    /* Reducir el tamaño del mensaje especial para que quepa en la parte superior */
+    #special-message {
+        font-size: 1.5em; 
+        top: 5vh; 
+        padding: 0 10px; 
+    }
+
+    /* Ajustar el contenedor principal para la pantalla vertical */
+    #flower-wrapper {
+        height: 80vh; 
+        top: 20px; 
+    }
+
+    /* Reducir la escala del tulipán para el móvil (60% del tamaño original) */
+    .main-flower {
+        transform: translateX(-50%) scale(0.6); 
+        bottom: 0; 
+    }
+
+    /* Reducir el texto final */
+    #final-message {
+        font-size: 1.4em;
+        margin-top: 10px;
+    }
+}
